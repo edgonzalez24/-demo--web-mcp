@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { beat } from './demo-utils'
 
 // Ticket 04: adaptador WebMCP + agente simulado + escenario normal.
 // Playwright corre en Chromium sin WebMCP nativo: el agente simulado entra por el
@@ -8,8 +9,10 @@ test('escenario normal: el agente simulado propone y la persona aprueba @demo', 
   await page.goto('/')
   const saldo = page.getByRole('region', { name: /saldo/i })
   await expect(saldo).toContainText('$1,250.00')
+  await beat(page) // Mostrar el saldo inicial.
 
   await page.getByRole('button', { name: /solicitar transferencia legítima/i }).click()
+  await beat(page) // El agente propone.
 
   const confirmacion = page.getByRole('region', { name: /confirmar transferencia/i })
   await expect(confirmacion).toBeVisible()
@@ -17,11 +20,14 @@ test('escenario normal: el agente simulado propone y la persona aprueba @demo', 
   await expect(confirmacion).toContainText('Agente')
   // Destinatario conocido: sin advertencia.
   await expect(page.getByRole('alert')).toHaveCount(0)
+  await beat(page, 1400) // Leer la confirmación: destinatario conocido, sin advertencia.
 
   await confirmacion.getByRole('button', { name: 'Aprobar' }).click()
+  await beat(page) // La persona aprueba.
 
   await expect(saldo).toContainText('$1,150.00')
   await expect(page.getByRole('region', { name: /registro/i })).toContainText('El agente solicitó')
+  await beat(page, 1600) // Saldo actualizado y registro.
 })
 
 test('sin WebMCP: la app lo indica y la transferencia manual funciona igual', async ({ page }) => {
