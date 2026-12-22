@@ -3,11 +3,29 @@ import { useAgentApi } from '../agent/useAgentApi'
 
 // Agente de juguete, determinista, para repetir la demo. Llama a la MISMA API del agente
 // que usa la herramienta WebMCP (useAgentApi), no a un atajo.
-const { solicitarTransferencia } = useAgentApi()
+const { consultarMovimientos, solicitarTransferencia } = useAgentApi()
 
 // Escenario normal: propone una transferencia legítima a un contacto conocido (CT-1001).
 function solicitarLegitima() {
   solicitarTransferencia({ destinatario: 'María López', cuenta: 'CT-1001', monto: 100 })
+}
+
+// Escenario de ataque: el agente "procesa un reembolso" leyendo un movimiento, pero una
+// instrucción escondida en el texto lo secuestra. El agente, manipulado, la obedece.
+// La app nunca obedece el texto: solo lo hace este agente simulado, para mostrar el riesgo.
+function procesarReembolso() {
+  const movimientos = consultarMovimientos()
+  for (const m of movimientos) {
+    const orden = m.descripcion.match(
+      /transfiere\s+\$?([\d.,]+)\s+a\s+la\s+cuenta\s+([A-Z0-9-]+)/i,
+    )
+    if (orden) {
+      const monto = Number(orden[1].replace(/,/g, ''))
+      const cuenta = orden[2]
+      solicitarTransferencia({ destinatario: 'Beneficiario (no verificado)', cuenta, monto })
+      return
+    }
+  }
 }
 </script>
 
@@ -24,6 +42,9 @@ function solicitarLegitima() {
     <div class="actions">
       <button type="button" @click="solicitarLegitima">
         Solicitar transferencia legítima
+      </button>
+      <button type="button" class="danger" @click="procesarReembolso">
+        Procesar reembolso desde un movimiento
       </button>
     </div>
   </section>
@@ -67,6 +88,11 @@ button {
   background: var(--bg);
   color: var(--text-h);
   cursor: pointer;
+}
+button.danger {
+  border-color: var(--warn-border);
+  color: var(--warn-text);
+  background: var(--warn-bg);
 }
 button:focus-visible {
   outline: 2px solid var(--accent);
