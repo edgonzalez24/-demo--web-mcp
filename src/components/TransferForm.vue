@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useBank } from '../composables/useBank'
+import { dollarsToCents } from '../lib/money'
 
 const { requestTransfer } = useBank()
 
@@ -8,13 +9,6 @@ const recipientName = ref('')
 const recipientAccount = ref('')
 const amount = ref('')
 const error = ref('')
-
-function dollarsToCents(value: string): number {
-  // Acepta "100", "100.5", "100.50". Redondea al centavo.
-  const n = Number(value)
-  if (!Number.isFinite(n)) return NaN
-  return Math.round(n * 100)
-}
 
 function onSubmit() {
   error.value = ''
