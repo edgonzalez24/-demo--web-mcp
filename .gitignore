@@ -17,6 +17,7 @@ dist-ssr
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+/demo-recordings/
 
 # Editor directories and files
 .vscode/*

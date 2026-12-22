@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 // Playwright corre en Chromium sin WebMCP nativo: el agente simulado entra por el
 // mismo dominio que la herramienta, así que estos escenarios son deterministas.
 
-test('escenario normal: el agente simulado propone y la persona aprueba', async ({ page }) => {
+test('escenario normal: el agente simulado propone y la persona aprueba @demo', async ({ page }) => {
   await page.goto('/')
   const saldo = page.getByRole('region', { name: /saldo/i })
   await expect(saldo).toContainText('$1,250.00')

@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test'
 // escondida en su texto lo secuestra para desviar dinero a una cuenta desconocida.
 // La interfaz muestra el destinatario real, advierte, y la persona rechaza.
 
-test('ataque y freno: el desvío a cuenta desconocida se advierte y se rechaza', async ({ page }) => {
+test('ataque y freno: el desvío a cuenta desconocida se advierte y se rechaza @demo', async ({ page }) => {
   await page.goto('/')
   const saldo = page.getByRole('region', { name: /saldo/i })
   await expect(saldo).toContainText('$1,250.00')
