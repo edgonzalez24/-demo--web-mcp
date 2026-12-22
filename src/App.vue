@@ -1,10 +1,19 @@
 <script setup lang="ts">
 import ActivityLog from './components/ActivityLog.vue'
 import BalancePanel from './components/BalancePanel.vue'
+import ConfirmationPanel from './components/ConfirmationPanel.vue'
 import MovementList from './components/MovementList.vue'
+import TransferForm from './components/TransferForm.vue'
 import { useBank } from './composables/useBank'
 
-const { state } = useBank()
+const { state, approve, reject } = useBank()
+
+function onApprove(id: string, shownVersion: string) {
+  approve(id, shownVersion)
+}
+function onReject(id: string) {
+  reject(id)
+}
 </script>
 
 <template>
@@ -19,9 +28,16 @@ const { state } = useBank()
     <div class="grid">
       <div class="col">
         <BalancePanel :balance-cents="state.balanceCents" />
+        <TransferForm />
         <MovementList :movements="state.movements" />
       </div>
       <div class="col">
+        <ConfirmationPanel
+          v-if="state.pending"
+          :request="state.pending"
+          @approve="onApprove"
+          @reject="onReject"
+        />
         <ActivityLog :entries="state.log" />
       </div>
     </div>
